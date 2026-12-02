@@ -1,3 +1,6 @@
+// 定数定義ファイル
+
+// インポート
 import pkg from "../../package.json"; // package.json
 import { z } from "zod" // zod
 
@@ -18,5 +21,13 @@ export const TYPES_OF_STICKERS = STICKERS.length;
 
 // ステッカーの最高枚数(1-99枚、デフォルト9枚)
 // ※最低枚数は0枚で固定
-const stickerScheme = z.number().int().positive().lte(99).default(9); // スキーマ
-export const MAX_NUM_STICKER = stickerScheme.parse(9); // パースしてから代入
+const maxNumStickerScheme = z.number().int().positive().lte(99).default(9); // スキーマ
+export const MAX_NUM_STICKER = maxNumStickerScheme.parse(9); // パースしてから代入
+
+// ステッカーの枚数のスキーマ
+export const numStickerScheme = z
+    .number() // nuumber型
+    .int() // 整数
+    .nonnegative() // 0以上
+    .lte(MAX_NUM_STICKER) // 最大枚数以下
+    .default(0); // 不正値のデフォルトは0にする
