@@ -1,7 +1,14 @@
 // DOMオブジェクトに対する処理(取得)
 
 // インポート
-import { TYPES_OF_STICKERS } from "./constants";
+import {
+    TYPES_OF_STICKERS,
+    ID_RESULTAREA,
+    CLASS_SELECT_TARGET,
+    ID_TWEETLINK,
+    ID_RESET,
+    ID_COPY
+} from "./constants"; // 定数類
 
 // 型定義
 
@@ -18,7 +25,7 @@ export type DomObj = {
 
 // 結果出力用領域を取得する
 const getResultAreaElement = () => {
-    const resultArea = document.getElementById("resultarea");
+    const resultArea = document.getElementById(ID_RESULTAREA);
 
     // 失敗時はnullを返す
     return resultArea instanceof HTMLTextAreaElement ? resultArea : null;
@@ -29,7 +36,7 @@ const getSelectElementArray = () => {
     // Arrayに変換して取得する
     const selectElementArray = Array.from(
         // セレクタとしてselect要素を明示的に指定しているためHTMLSelectElementにキャスト可
-        document.querySelectorAll<HTMLSelectElement>("select.card-select"),
+        document.querySelectorAll<HTMLSelectElement>(`select.${CLASS_SELECT_TARGET}`),
     );
 
     // 取得できない場合は要素数0の為常に非nullである
@@ -38,7 +45,7 @@ const getSelectElementArray = () => {
 
 // tweetリンク取得
 const getTweetLinkElement = () => {
-    const tweetLink = document.getElementById("tweetlink");
+    const tweetLink = document.getElementById(ID_TWEETLINK);
 
     // 失敗時はnullを返す
     return tweetLink instanceof HTMLAnchorElement ? tweetLink : null;
@@ -46,7 +53,7 @@ const getTweetLinkElement = () => {
 
 // リセットボタン取得
 const getResetButtonElement = () => {
-    const resetButton = document.getElementById("reset");
+    const resetButton = document.getElementById(ID_RESET);
 
     // 失敗時はnullを返す
     return resetButton instanceof HTMLButtonElement ? resetButton : null;
@@ -54,7 +61,7 @@ const getResetButtonElement = () => {
 
 //コピーボタン取得
 const getCopyButtonELement = () => {
-    const copyButton = document.getElementById("copy");
+    const copyButton = document.getElementById(ID_COPY);
 
     // 失敗時はnullを返す
     return copyButton instanceof HTMLButtonElement ? copyButton : null;

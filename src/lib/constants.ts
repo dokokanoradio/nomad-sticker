@@ -31,3 +31,10 @@ export const numStickerScheme = z
     .nonnegative() // 0以上
     .lte(MAX_NUM_STICKER) // 最大枚数以下
     .default(0); // 不正値のデフォルトは0にする
+
+// DOM要素のクラス・ID類
+export const ID_RESULTAREA = "resultarea"; // 結果出力用要素のID
+export const CLASS_SELECT_TARGET = "card-select"; // 取得対象のselectが持つclass
+export const ID_TWEETLINK = "tweetlink"; // tweetlink要素のID
+export const ID_RESET = "reset"; // リセットボタン要素のID
+export const ID_COPY = "copy"; // コピーボタン要素のID
