@@ -1,7 +1,8 @@
 // DOMオブジェクトに対する処理(操作)
 
 // インポート
-import type { DomObj } from "./dom";
+import { numStickerScheme } from "./constants"; // 定数類
+import type { DomObj } from "./dom"; // DOM型定義
 
 
 // 関数
@@ -21,6 +22,11 @@ export const getResultText = (dom: DomObj) => {
 export const resetSelect = (dom: DomObj): void => {
     // indexを0に設定することでリセットする。
     dom.selectElementArray.forEach((e) => (e.selectedIndex = 0))
+};
+
+// ステッカーの枚数を配列で返す
+export const getStickerNumArray = (dom: DomObj) => {
+    return dom.selectElementArray.map((s) => numStickerScheme.parse(Number(s.value)));
 };
 
 // tweetLinkの有効化(URI設定)

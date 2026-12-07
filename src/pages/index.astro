@@ -66,13 +66,14 @@ const PLACE_HOLDER =
 </Layout>
 
 <script>
-  import { STICKERS, numStickerScheme } from "../lib/constants"; // 定数類
+  import { STICKERS } from "../lib/constants"; // 定数類
   import type { DomObj } from "../lib/dom"; // DOM型定義
   import { getDomObj } from "../lib/dom"; // DOM取得
   import {
     setResultText,
     getResultText,
     resetSelect,
+    getStickerNumArray,
     enableTweetLink,
     disableTweetLink,
     enableCopyButton,
@@ -117,9 +118,7 @@ const PLACE_HOLDER =
   // 画面更新関数
   const calcText = (dom: DomObj): string => {
     // コンポーネントからステッカーの枚数だけ取り出す
-    const numArray: ReadonlyArray<number> = dom.selectElementArray.map((s) =>
-      numStickerScheme.parse(Number(s.value)),
-    );
+    const numArray: ReadonlyArray<number> = getStickerNumArray(dom);
 
     // ステッカーの最大枚数を調べる
     const maxNum = numArray.reduce((a, b) => Math.max(a, b));
