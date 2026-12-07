@@ -175,19 +175,20 @@ const PLACE_HOLDER =
       /* ここには到達しない */
     };
 
-    const updateComponents = (dom: DomObj, exchangeText: string): void => {
+    // 画面更新関数
+    const updateScreen = (): void => {
+      // テキスト取得
+      const exchangeText = calcText();
+
       // テキストエリア更新
-      setResultText(dom, exchangeText);
+      setResultText(DOM_OBJ, exchangeText);
 
       // tweetLink更新
-      updateTweetLink(dom, exchangeText);
+      updateTweetLink(DOM_OBJ, exchangeText);
 
       // コピーボタン更新
-      updateCopyButton(dom, exchangeText);
+      updateCopyButton(DOM_OBJ, exchangeText);
     };
-
-    // 画面更新関数
-    const updateScreen = (): void => updateComponents(DOM_OBJ, calcText());
 
     // select要素変更時に対するイベントリスナー(画面更新)追加
     DOM_OBJ.selectElementArray.forEach((elem) =>
@@ -200,7 +201,7 @@ const PLACE_HOLDER =
       DOM_OBJ.selectElementArray.forEach((elem) => (elem.selectedIndex = 0));
 
       // 画面更新を実行
-      updateComponents(DOM_OBJ, "");
+      updateScreen();
     });
 
     DOM_OBJ.copyButton.addEventListener("click", async () => {
