@@ -58,8 +58,8 @@ const PLACE_HOLDER =
 <script>
   import { STICKERS, numStickerScheme } from "../lib/constants"; // 定数類
   import type { DomObj } from "../lib/dom"; // DOM型定義
+  import { getDomObj } from "../lib/dom"; // DOM取得
   import {
-    getDomObj,
     setResultText,
     getResultText,
     resetSelect,
@@ -67,7 +67,7 @@ const PLACE_HOLDER =
     disableTweetLink,
     enableCopyButton,
     disableCopyButton,
-  } from "../lib/dom"; // DOM操作関数
+  } from "../lib/domop"; // DOM操作関数
 
   // ステッカーのデータ型
   type StickerDataType = {
