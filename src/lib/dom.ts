@@ -92,6 +92,12 @@ export const getResultText = (dom: DomObj) => {
     return dom.resultArea.value;
 };
 
+// Selectの選択内容をリセットする
+export const resetSelect = (dom: DomObj) => {
+    // indexを0に設定することでリセットする。
+    dom.selectElementArray.forEach((e) => (e.selectedIndex = 0))
+};
+
 // tweetLinkの有効化(URI設定)
 export const enableTweetLink = (dom: DomObj, targetURI: string) => {
     const tweetLink = dom.tweetLink; // 操作対象のtweetLink

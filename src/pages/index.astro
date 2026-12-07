@@ -61,6 +61,8 @@ const PLACE_HOLDER =
   import {
     getDomObj,
     setResultText,
+    getResultText,
+    resetSelect,
     enableTweetLink,
     disableTweetLink,
     enableCopyButton,
@@ -175,42 +177,45 @@ const PLACE_HOLDER =
       /* ここには到達しない */
     };
 
-    // 画面更新関数
-    const updateScreen = (): void => {
-      // テキスト取得
-      const exchangeText = calcText();
+    ((dom: DomObj) => {
+      // 画面更新関数
+      const updateScreen = (): void => {
+        // テキスト取得
+        const exchangeText = calcText();
 
-      // テキストエリア更新
-      setResultText(DOM_OBJ, exchangeText);
+        // テキストエリア更新
+        setResultText(dom, exchangeText);
 
-      // tweetLink更新
-      updateTweetLink(DOM_OBJ, exchangeText);
+        // tweetLink更新
+        updateTweetLink(dom, exchangeText);
 
-      // コピーボタン更新
-      updateCopyButton(DOM_OBJ, exchangeText);
-    };
+        // コピーボタン更新
+        updateCopyButton(dom, exchangeText);
+      };
 
-    // select要素変更時に対するイベントリスナー(画面更新)追加
-    DOM_OBJ.selectElementArray.forEach((elem) =>
-      elem.addEventListener("change", updateScreen),
-    );
+      // select要素変更時に対するイベントリスナー(画面更新)追加
+      dom.selectElementArray.forEach((elem) =>
+        elem.addEventListener("change", updateScreen),
+      );
 
-    // リセットボタンのイベントリスナー
-    DOM_OBJ.resetButton.addEventListener("click", () => {
-      // テキストエリアのindexを0に設定
-      DOM_OBJ.selectElementArray.forEach((elem) => (elem.selectedIndex = 0));
+      // リセットボタンのイベントリスナー追加
+      dom.resetButton.addEventListener("click", () => {
+        // selectをリセットする
+        resetSelect(dom);
 
-      // 画面更新を実行
+        // 画面更新を実行
+        updateScreen();
+      });
+
+      // コピーボタンのイベントリスナー追加
+      dom.copyButton.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(getResultText(dom));
+        } catch (error) {}
+      });
+
+      // 表示開始時に画面更新を実行
       updateScreen();
-    });
-
-    DOM_OBJ.copyButton.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(DOM_OBJ.resultArea.value);
-      } catch (error) {}
-    });
-
-    // 表示開始時に画面更新を実行
-    updateScreen();
+    })(DOM_OBJ);
   }
 </script>
