@@ -16,7 +16,7 @@ const numOptions = MAX_NUM_STICKER + 1; // オプションの個数(0を含む�
     <h2 class="card-title">{label}</h2>
     <p>枚数を入力</p>
     <div class="card-actions justify-end">
-      <select class="select w-full">
+      <select class="card-select select w-full">
         {[...Array(numOptions)].map((_, i) => (
           <option value={i}>{i}</option>
         ))}
