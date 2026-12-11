@@ -36,7 +36,7 @@ const getSelectElementArray = () => {
     // Arrayに変換して取得する
     const selectElementArray = Array.from(
         // セレクタとしてselect要素を明示的に指定しているためHTMLSelectElementにキャスト可
-        document.querySelectorAll<HTMLSelectElement>(`select.${CLASS_SELECT_TARGET}`),
+        document.querySelectorAll<HTMLSelectElement>(`select.${CLASS_SELECT_TARGET}`)
     );
 
     // 取得できない場合は要素数0の為常に非nullである
