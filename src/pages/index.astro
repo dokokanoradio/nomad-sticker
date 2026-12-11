@@ -66,123 +66,13 @@ const PLACE_HOLDER =
 </Layout>
 
 <script>
-  import { STICKERS } from "../lib/constants"; // 定数類
   import type { DomObj } from "../lib/dom"; // DOM型定義
   import { getDomObj } from "../lib/dom"; // DOM取得
-  import {
-    setResultText,
-    getResultText,
-    resetSelect,
-    getStickerNumArray,
-    enableTweetLink,
-    disableTweetLink,
-    enableCopyButton,
-    disableCopyButton,
-  } from "../lib/domop"; // DOM操作関数
-
-  // ステッカーのデータ型
-  type StickerDataType = {
-    label: string; // ラベル
-    num: number; // 枚数
-  };
-
-  // tweet用Linkタグの更新
-  const updateTweetLink = (dom: DomObj, tweet: string): void => {
-    if (tweet) {
-      // tweet内容がある場合、それに合わせたリンクに更新する。
-
-      // URIエンコード
-      // タグを付ける関係で改行で終わっていない場合は改行を付加する。
-      const encodedText = encodeURIComponent(
-        tweet.endsWith("\n") ? tweet : tweet + "\n",
-      );
-
-      // ジャンプ先のURI(Webインテント)を生成
-      const targetURI = `https://twitter.com/intent/tweet?text=${encodedText}&hashtags=ラジオノマド`;
-
-      // リンクの有効化(URIの更新)
-      enableTweetLink(dom, targetURI);
-    } else {
-      // 空文字の場合はリンクを無効化する
-      disableTweetLink(dom);
-    }
-  };
-
-  // コピーボタンの更新
-  const updateCopyButton = (dom: DomObj, targetText: string): void => {
-    // テキストが存在するか否かで有効・無効が決まる
-    // ※テキストが空文字(初期状態)では有効化する意味が無いため
-    targetText ? enableCopyButton(dom) : disableCopyButton(dom);
-  };
-
-  // 画面更新関数
-  const calcText = (dom: DomObj): string => {
-    // コンポーネントからステッカーの枚数だけ取り出す
-    const numArray: ReadonlyArray<number> = getStickerNumArray(dom);
-
-    // ステッカーの最大枚数を調べる
-    const maxNum = numArray.reduce((a, b) => Math.max(a, b));
-
-    // 1枚も持っているものが無い(全部0枚)の場合は初期状態扱いで空文字。
-    if (maxNum <= 0) return "";
-
-    // ステッカーの最小枚数を調べる
-    const minNum = numArray.reduce((a, b) => Math.min(a, b));
-
-    if (minNum == maxNum) {
-      // 最大==最小、すなわち全種類コンプリートの場合
-      // 注：全部0枚の場合はすでに弾いているので1枚以上の場合のみ
-
-      // 1週目と2週目以降で変える部分の文字列
-      // コンプリートN周目(全部1枚持ってたら1周目、2枚だったら2周目)
-      const nthCompleteText: string = maxNum >= 2 ? `【${maxNum}周目】` : "";
-
-      // コンプリート達成文字列を返して終わる
-      return `ノマドステッカーコンプリート${nthCompleteText}達成🎉`;
-    } else {
-      // ステッカーを集めている場合
-
-      // コンプリート何周目を目指しているか？
-      // 最低枚数が0ならば1周目、1ならば2周目となる
-      const targetNth = minNum + 1;
-
-      // ステッカーデータの配列生成
-      const stickerDataArray: ReadonlyArray<Readonly<StickerDataType>> =
-        numArray.map((s, i) => ({ label: STICKERS[i], num: s }));
-
-      // 枚数が異なる
-      const isWantArray: ReadonlyArray<Readonly<StickerDataType>> =
-        stickerDataArray.filter((v) => v.num < targetNth); // 枚数 < nthのカードを探している
-      const isRemArray: ReadonlyArray<Readonly<StickerDataType>> =
-        stickerDataArray.filter((v) => v.num > targetNth); // 枚数 > nthなら交換可能
-
-      // 求の文字列
-      const WantStr =
-        isWantArray.length > 0
-          ? isWantArray.map((v) => v.label).join("、")
-          : "なし";
-
-      // 譲の文字列
-      const RemStr =
-        isRemArray.length > 0
-          ? isRemArray.map((v) => `${v.label}×${v.num - targetNth}`).join("、")
-          : "なし";
-
-      // 出力するテキスト
-      return (
-        "ノマドステッカー交換希望！\n" +
-        "【求】\n" +
-        `${WantStr}\n` +
-        "【譲】\n" +
-        RemStr
-      );
-    }
-
-    /* ここには到達しない */
-  };
+  import { setResultText, getResultText, resetSelect } from "../lib/domop"; // DOM操作関数
+  import { updateTweetLink, updateCopyButton, calcText } from "../lib/screen";
 
   // DOMに対するイベントリスナーの追加・画面更新処理
-  ((dom) => {
+  ((dom: DomObj | null) => {
     // ポカヨケチェック
     if (!dom) return;
 
