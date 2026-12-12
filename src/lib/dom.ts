@@ -1,7 +1,14 @@
-// DOMオブジェクトに対する処理(取得・操作)
+// DOMオブジェクトに対する処理(取得)
 
 // インポート
-import { TYPES_OF_STICKERS } from "./constants";
+import {
+    TYPES_OF_STICKERS,
+    ID_RESULTAREA,
+    CLASS_SELECT_TARGET,
+    ID_TWEETLINK,
+    ID_RESET,
+    ID_COPY
+} from "./constants"; // 定数類
 
 // 型定義
 
@@ -17,41 +24,46 @@ export type DomObj = {
 // 関数
 
 // 結果出力用領域を取得する
-const getResultAreaElement = () => {
-    const resultArea = document.getElementById("resultarea");
+const getResultAreaElement = (): HTMLTextAreaElement | null => {
+    const resultArea = document.getElementById(ID_RESULTAREA);
 
+    // 失敗時はnullを返す
     return resultArea instanceof HTMLTextAreaElement ? resultArea : null;
 };
 
 // select要素を取得する
-const getSelectElementArray = () => {
+const getSelectElementArray = (): HTMLSelectElement[] => {
     // Arrayに変換して取得する
     const selectElementArray = Array.from(
         // セレクタとしてselect要素を明示的に指定しているためHTMLSelectElementにキャスト可
-        document.querySelectorAll<HTMLSelectElement>("select.card-select"),
+        document.querySelectorAll<HTMLSelectElement>(`select.${CLASS_SELECT_TARGET}`)
     );
 
+    // 取得できない場合は要素数0の為常に非nullである
     return selectElementArray;
 };
 
 // tweetリンク取得
-const getTweetLinkElement = () => {
-    const tweetLink = document.getElementById("tweetlink");
+const getTweetLinkElement = (): HTMLAnchorElement | null => {
+    const tweetLink = document.getElementById(ID_TWEETLINK);
 
+    // 失敗時はnullを返す
     return tweetLink instanceof HTMLAnchorElement ? tweetLink : null;
 };
 
 // リセットボタン取得
-const getResetButtonElement = () => {
-    const resetButton = document.getElementById("reset");
+const getResetButtonElement = (): HTMLButtonElement | null => {
+    const resetButton = document.getElementById(ID_RESET);
 
+    // 失敗時はnullを返す
     return resetButton instanceof HTMLButtonElement ? resetButton : null;
 };
 
 //コピーボタン取得
-const getCopyButtonELement = () => {
-    const copyButton = document.getElementById("copy");
+const getCopyButtonELement = (): HTMLButtonElement | null => {
+    const copyButton = document.getElementById(ID_COPY);
 
+    // 失敗時はnullを返す
     return copyButton instanceof HTMLButtonElement ? copyButton : null;
 };
 
@@ -66,12 +78,12 @@ export const getDomObj = (): DomObj | null => {
 
     // ポカヨケチェック
     if (!resultArea) return null;
-    if (selectElementArray.length != TYPES_OF_STICKERS) return null; // 枚数を確認
+    if (selectElementArray.length != TYPES_OF_STICKERS) return null; // 非nullなので枚数を確認
     if (!tweetLink) return null;
     if (!resetButton) return null;
     if (!copyButton) return null;
 
-    // チェックを通った場合のみ返す
+    // チェックを通った場合のみDomObjを返す
     return {
         resultArea: resultArea,
         selectElementArray: selectElementArray,
@@ -79,53 +91,4 @@ export const getDomObj = (): DomObj | null => {
         resetButton: resetButton,
         copyButton: copyButton,
     };
-};
-
-// 結果のテキストを設定する
-export const setResultText = (dom: DomObj, resultText: string): void => {
-    // テキストをクリアする場合を考慮して空文字の場合も書き込む
-    dom.resultArea.value = resultText;
-};
-
-// 結果のテキストを取得する
-export const getResultText = (dom: DomObj) => {
-    return dom.resultArea.value;
-};
-
-// tweetLinkの有効化(URI設定)
-export const enableTweetLink = (dom: DomObj, targetURI: string) => {
-    const tweetLink = dom.tweetLink; // 操作対象のtweetLink
-
-    // URLを設定してボタンを有効にする
-    tweetLink.setAttribute("href", targetURI);
-    tweetLink.classList.add("btn-info");
-    tweetLink.classList.remove("btn-disabled");
-};
-
-// tweetLinkの無効化
-export const disableTweetLink = (dom: DomObj) => {
-    const tweetLink = dom.tweetLink; // 操作対象のtweetLink
-
-    // ボタンを無効化しURIを削除する
-    tweetLink.classList.add("btn-disabled");
-    tweetLink.classList.remove("btn-info");
-    tweetLink.removeAttribute("href"); // href削除してジャンプできないようにする
-};
-
-// コピーボタンの有効化
-export const enableCopyButton = (dom: DomObj) => {
-    const copyButton = dom.copyButton;
-
-    // コピーボタン有効化(クラスの設定)
-    copyButton.classList.add("btn-success");
-    copyButton.classList.remove("btn-disabled");
-};
-
-// コピーボタンの無効化
-export const disableCopyButton = (dom: DomObj) => {
-    const copyButton = dom.copyButton;
-
-    // コピーボタン無効化(クラスの設定)
-    copyButton.classList.add("btn-disabled");
-    copyButton.classList.remove("btn-success");
 };
