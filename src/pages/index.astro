@@ -68,51 +68,34 @@ const PLACE_HOLDER =
 <script>
   import type { DomObj } from "../lib/dom"; // DOM型定義
   import { getDomObj } from "../lib/dom"; // DOM取得
-  import { setResultText, getResultText, resetSelect } from "../lib/domop"; // DOM操作関数
-  import { updateTweetLink, updateCopyButton, calcText } from "../lib/screen";
+  import {
+    updateScreen,
+    getOnChangeSelectFunc,
+    getOnClickResetFunc,
+    getOnClickCopyFunc,
+  } from "../lib/screen"; // 画面更新・イベントリスナー
 
   // DOMに対するイベントリスナーの追加・画面更新処理
   ((dom: DomObj | null) => {
     // ポカヨケチェック
     if (!dom) return;
 
-    // 画面更新関数
-    const updateScreen = (): void => {
-      // テキスト取得
-      const exchangeText = calcText(dom);
-
-      // テキストエリア更新
-      setResultText(dom, exchangeText);
-
-      // tweetLink更新
-      updateTweetLink(dom, exchangeText);
-
-      // コピーボタン更新
-      updateCopyButton(dom, exchangeText);
-    };
+    // select変更時のイベントリスナーを取得
+    // (毎回呼ぶ必要ないのでキャッシュする)
+    const onChangeSelect: () => void = getOnChangeSelectFunc(dom);
 
     // select要素変更時に対するイベントリスナー(画面更新)追加
     dom.selectElementArray.forEach((elem) =>
-      elem.addEventListener("change", updateScreen),
+      elem.addEventListener("change", onChangeSelect),
     );
 
     // リセットボタンのイベントリスナー追加
-    dom.resetButton.addEventListener("click", () => {
-      // selectをリセットする
-      resetSelect(dom);
-
-      // 画面更新を実行
-      updateScreen();
-    });
+    dom.resetButton.addEventListener("click", getOnClickResetFunc(dom));
 
     // コピーボタンのイベントリスナー追加
-    dom.copyButton.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(getResultText(dom));
-      } catch (error) {}
-    });
+    dom.copyButton.addEventListener("click", getOnClickCopyFunc(dom));
 
     // 表示開始時に画面更新を実行
-    updateScreen();
+    updateScreen(dom);
   })(getDomObj());
 </script>

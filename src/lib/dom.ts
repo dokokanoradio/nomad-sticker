@@ -24,7 +24,7 @@ export type DomObj = {
 // 関数
 
 // 結果出力用領域を取得する
-const getResultAreaElement = () => {
+const getResultAreaElement = (): HTMLTextAreaElement | null => {
     const resultArea = document.getElementById(ID_RESULTAREA);
 
     // 失敗時はnullを返す
@@ -32,7 +32,7 @@ const getResultAreaElement = () => {
 };
 
 // select要素を取得する
-const getSelectElementArray = () => {
+const getSelectElementArray = (): HTMLSelectElement[] => {
     // Arrayに変換して取得する
     const selectElementArray = Array.from(
         // セレクタとしてselect要素を明示的に指定しているためHTMLSelectElementにキャスト可
@@ -44,7 +44,7 @@ const getSelectElementArray = () => {
 };
 
 // tweetリンク取得
-const getTweetLinkElement = () => {
+const getTweetLinkElement = (): HTMLAnchorElement | null => {
     const tweetLink = document.getElementById(ID_TWEETLINK);
 
     // 失敗時はnullを返す
@@ -52,7 +52,7 @@ const getTweetLinkElement = () => {
 };
 
 // リセットボタン取得
-const getResetButtonElement = () => {
+const getResetButtonElement = (): HTMLButtonElement | null => {
     const resetButton = document.getElementById(ID_RESET);
 
     // 失敗時はnullを返す
@@ -60,7 +60,7 @@ const getResetButtonElement = () => {
 };
 
 //コピーボタン取得
-const getCopyButtonELement = () => {
+const getCopyButtonELement = (): HTMLButtonElement | null => {
     const copyButton = document.getElementById(ID_COPY);
 
     // 失敗時はnullを返す

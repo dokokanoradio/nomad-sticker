@@ -1,9 +1,8 @@
 // DOMオブジェクトに対する処理(操作)
 
 // インポート
-import { numStickerScheme } from "./constants"; // 定数類
+import { MAX_NUM_STICKER } from "./constants"; // 定数類
 import type { DomObj } from "./dom"; // DOM型定義
-
 
 // 関数
 
@@ -14,7 +13,7 @@ export const setResultText = (dom: DomObj, resultText: string): void => {
 };
 
 // 結果のテキストを取得する
-export const getResultText = (dom: DomObj) => {
+export const getResultText = (dom: DomObj): string => {
     return dom.resultArea.value;
 };
 
@@ -25,8 +24,19 @@ export const resetSelect = (dom: DomObj): void => {
 };
 
 // ステッカーの枚数を配列で返す
-export const getStickerNumArray = (dom: DomObj) => {
-    return dom.selectElementArray.map((s) => numStickerScheme.parse(Number(s.value)));
+export const getStickerNumArray = (dom: DomObj): number[] => {
+    return dom.selectElementArray.map((s) => {
+        const num = Number(s.value); // ステッカーの枚数
+
+        if (Number.isSafeInteger(num) && 0 <= num && num <= MAX_NUM_STICKER) {
+            // チェックが通った場合は対応する数値を返す
+            return num;
+        }
+        else {
+            // 値が不正な場合は0とする
+            return 0;
+        }
+    });
 };
 
 // tweetLinkの有効化(URI設定)
