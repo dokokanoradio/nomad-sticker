@@ -4,7 +4,13 @@ import Select from "../components/Select.astro";
 import ResultText from "../components/ResultText.astro";
 import Layout from "../layouts/Layout.astro";
 import Footer from "../components/Footer.astro";
-import { STICKERS } from "../lib/constants";
+import {
+  STICKERS,
+  ID_RESET,
+  ID_RESULTAREA,
+  ID_TWEETLINK,
+  ID_COPY,
+} from "../lib/constants";
 
 // プレースホルダー定義
 const PLACE_HOLDER =
@@ -25,7 +31,11 @@ const PLACE_HOLDER =
       ))}
     </div>
     <div class="p-2 text-center">
-      <Button btn_type="btn-active btn-accent" id="reset" text="リセット" />
+      <Button
+        btn_type="btn-active btn-accent"
+        id=`${ID_RESET}`
+        text="リセット"
+      />
     </div>
 
     <h2 class="text-center text-xl p-4">
@@ -34,10 +44,10 @@ const PLACE_HOLDER =
       (タグは自動で付きます)
     </h2>
     <div>
-      <ResultText id="resultarea" placeholder={PLACE_HOLDER} />
+      <ResultText id=`${ID_RESULTAREA}` placeholder={PLACE_HOLDER} />
       <div class="text-center p-3">
         <span class="p-2">
-          <a class="btn btn-disabled" id="tweetlink">
+          <a class="btn btn-disabled" id=`${ID_TWEETLINK}`>
             Xにポストする！
           </a>
         </span>
@@ -45,7 +55,7 @@ const PLACE_HOLDER =
       <div class="p-2 text-center">
         <Button
           btn_type="btn-active btn-disabled"
-          id="copy"
+          id=`${ID_COPY}`
           text="テキストをコピー"
         />
       </div>
@@ -56,150 +66,36 @@ const PLACE_HOLDER =
 </Layout>
 
 <script>
-  import { STICKERS, TYPES_OF_STICKERS } from "../lib/constants";
+  import type { DomObj } from "../lib/dom"; // DOM型定義
+  import { getDomObj } from "../lib/dom"; // DOM取得
+  import {
+    updateScreen,
+    getOnChangeSelectFunc,
+    getOnClickResetFunc,
+    getOnClickCopyFunc,
+  } from "../lib/screen"; // 画面更新・イベントリスナー
 
-  // ステッカーのデータ型
-  type StickerDataType = {
-    label: string; // ラベル
-    num: number; // 枚数
-  };
+  // DOMに対するイベントリスナーの追加・画面更新処理
+  ((dom: DomObj | null) => {
+    // ポカヨケチェック
+    if (!dom) return;
 
-  // 画面更新関数
-  const updateScreen = (): void => {
-    const selects = document.querySelectorAll<HTMLSelectElement>(".select");
-    const resultArea = document.getElementById("resultarea");
-    const tweetLink = document.getElementById("tweetlink");
-    const copyButton = document.getElementById("copy");
+    // select変更時のイベントリスナーを取得
+    // (毎回呼ぶ必要ないのでキャッシュする)
+    const onChangeSelect: () => void = getOnChangeSelectFunc(dom);
 
-    // パラメータチェック(ポカヨケ)
-    if (selects.length != TYPES_OF_STICKERS) return; // 要素数チェック
-    if (!(resultArea instanceof HTMLTextAreaElement)) return; //TextArea要素であるべき
-    if (!(tweetLink instanceof HTMLAnchorElement)) return; //a要素であるべき
-    if (!(copyButton instanceof HTMLButtonElement)) return; // ボタン要素であるべき
+    // select要素変更時に対するイベントリスナー(画面更新)追加
+    dom.selectElementArray.forEach((elem) =>
+      elem.addEventListener("change", onChangeSelect),
+    );
 
-    // コンポーネントからステッカーの枚数だけ取り出す
-    const numArray: ReadonlyArray<number> = [...selects].map((s) => {
-      const sVal: number = Number(s.value); // 文字列=>number変換
-      return Number.isSafeInteger(sVal) ? sVal : 0; // ポカヨケ(NumberがNaNを返した場合対策)
-    });
+    // リセットボタンのイベントリスナー追加
+    dom.resetButton.addEventListener("click", getOnClickResetFunc(dom));
 
-    // ステッカーデータの配列生成
-    const stickerDataArray: ReadonlyArray<Readonly<StickerDataType>> =
-      numArray.map((s, i) => ({ label: STICKERS[i], num: s }));
+    // コピーボタンのイベントリスナー追加
+    dom.copyButton.addEventListener("click", getOnClickCopyFunc(dom));
 
-    // ステッカー枚数のmin/max
-    const minNum = numArray.reduce((a, b) => Math.min(a, b));
-    const maxNum = numArray.reduce((a, b) => Math.max(a, b));
-    const nth = minNum + 1; // N周目
-
-    if (minNum != maxNum) {
-      // 枚数が異なる
-      const isWantArray: ReadonlyArray<Readonly<StickerDataType>> =
-        stickerDataArray.filter((v) => v.num < nth); // 枚数 < nthのカードを探している
-      const isRemArray: ReadonlyArray<Readonly<StickerDataType>> =
-        stickerDataArray.filter((v) => v.num > nth); // 枚数 > nthなら交換可能
-
-      // 求の文字列
-      const WantStr =
-        isWantArray.length > 0
-          ? isWantArray.map((v) => v.label).join("、")
-          : "なし";
-
-      // 譲の文字列
-      const RemStr =
-        isRemArray.length > 0
-          ? isRemArray.map((v) => `${v.label}×${v.num - nth}`).join("、")
-          : "なし";
-
-      // 出力するテキスト
-      const outText =
-        "ノマドステッカー交換希望！\n" +
-        "【求】\n" +
-        `${WantStr}\n` +
-        "【譲】\n" +
-        RemStr;
-
-      // テキストエリア更新
-      resultArea.value = outText;
-
-      // tweetLink更新
-      // タグを付ける関係で文章の末尾に改行を付ける
-      const encodedText = encodeURIComponent(outText + "\n"); // URIエンコードする
-      const targetURI = `https://twitter.com/intent/tweet?text=${encodedText}&hashtags=ラジオノマド`;
-      tweetLink.classList.add("btn-info");
-      tweetLink.classList.remove("btn-disabled");
-      tweetLink.setAttribute("href", targetURI);
-
-      // コピーボタン更新
-      copyButton.classList.add("btn-success");
-      copyButton.classList.remove("btn-disabled");
-    } else {
-      // 全部同じ枚数の場合
-      if (maxNum > 0) {
-        // 出力するテキスト
-        const nthCompleteText: string = maxNum >= 2 ? `【${maxNum}周目】` : "";
-        const outText = `ノマドステッカーコンプリート${nthCompleteText}達成🎉`;
-
-        // テキストエリア更新
-        resultArea.value = outText;
-
-        // tweetLink更新
-        // タグを付ける関係で文章の末尾に改行を付ける
-        const encodedText = encodeURIComponent(outText + "\n"); // URIエンコードする
-        const targetURI = `https://twitter.com/intent/tweet?text=${encodedText}&hashtags=ラジオノマド`;
-        tweetLink.classList.add("btn-info");
-        tweetLink.classList.remove("btn-disabled");
-        tweetLink.setAttribute("href", targetURI);
-
-        // コピーボタン更新
-        copyButton.classList.add("btn-success");
-        copyButton.classList.remove("btn-disabled");
-      } else {
-        // 全部0の時
-        // 初期状態ではXにポスト出来ないようにするため空文字
-        const outText = "";
-
-        // テキストエリア更新
-        resultArea.value = outText;
-
-        // tweetLink更新
-        tweetLink.classList.add("btn-disabled");
-        tweetLink.classList.remove("btn-info");
-        tweetLink.removeAttribute("href"); // href削除してジャンプできないようにする
-
-        // コピーボタン更新
-        copyButton.classList.add("btn-disabled");
-        copyButton.classList.remove("btn-success");
-      }
-    }
-  };
-
-  // select要素変更時に対するイベントリスナー(画面更新)追加
-  document
-    .querySelectorAll<HTMLSelectElement>(".select")
-    .forEach((elem) => elem.addEventListener("change", updateScreen));
-
-  // リセットボタンのイベントリスナー
-  document.getElementById("reset")?.addEventListener("click", () => {
-    // テキストエリアのindexを0に設定
-    document
-      .querySelectorAll<HTMLSelectElement>(".select")
-      .forEach((elem) => (elem.selectedIndex = 0));
-
-    // 画面更新を実行
-    updateScreen();
-  });
-
-  document.getElementById("copy")?.addEventListener("click", async () => {
-    // テキストエリア取得とポカヨケ
-    const resultArea = document.getElementById("resultarea");
-    if (!(resultArea instanceof HTMLTextAreaElement)) return; //TextArea要素であるべき
-
-    try {
-      await navigator.clipboard.writeText(resultArea.value);
-    } catch (error) {}
-  });
-
-  // 表示開始時に画面更新を実行
-  updateScreen();
+    // 表示開始時に画面更新を実行
+    updateScreen(dom);
+  })(getDomObj());
 </script>
