@@ -1,8 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import tailwindcss from "@tailwindcss/vite";
-import serviceWorker from "astrojs-service-worker";
-import webmanifest from "astro-webmanifest";
+import { AstroPWAIntegration } from "@vite-pwa/astro";
 
 // https://astro.build/config
 export default defineConfig({
@@ -11,18 +10,21 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
   },
-
   integrations: [
-    serviceWorker(),
-    webmanifest({
-      name: "ノマドステッカーばくりっこ！",
-      icon: "public/android-chrome-512x512.png",
-      short_name: "ノマドステッカーばくりっこ！",
-      description: "ノマドステッカーをばくりっこするときの補助アプリ！",
-      start_url: "https://nomad-sticker.pages.dev",
-      theme_color: "#F08648",
-      background_color: "#F08648",
-      display: "standalone",
-    })
-  ],
+    AstroPWAIntegration({
+      registerType: "autoUpdate",
+      manifest: {
+        name: "ノマドステッカーばくりっこ！",
+        short_name: "ノマドステッカーばくりっこ！",
+        description: "ノマドステッカーをばくりっこするときの補助アプリ！",
+        theme_color: "#F08648",
+        background_color: "#F08648",
+        display: "standalone",
+        icons: [
+          { src: "android-chrome-192x192.png", sizes: "192x192", type: "image/png" },
+          { src: "android-chrome-512x512.png", sizes: "512x512", type: "image/png" },
+        ],
+      },
+    }),
+  ]
 });
